@@ -93,6 +93,8 @@ static void handler_post(struct kprobe *p, struct pt_regs *regs, unsigned long f
         return;
 
     name = file->f_path.dentry->d_name.name;
+    pr_info("cpu_spoof: seq_read post name=%s\n", name ? name : "(null)");
+
     if (!name || strcmp(name, "cpuinfo") != 0)
         return;
 
