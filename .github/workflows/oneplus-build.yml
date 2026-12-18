@@ -519,6 +519,7 @@ jobs:
             oneplus_workspace/*.zip
             LICENSE
             THIRD_PARTY_NOTICES.md
+            **/Module.symvers
           if-no-files-found: error
 
       - name: 上传内核 Image
