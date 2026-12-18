@@ -99,6 +99,9 @@ static int handler_pre(struct kprobe *p, struct pt_regs *regs)
 
     file = m->file;
     name = file->f_path.dentry->d_name.name;
+
+    pr_info("cpu_spoof: proc_single_show name=%s\n", name ? name : "(null)");
+
     if (!name || strcmp(name, "cpuinfo") != 0)
         return 0;
 
