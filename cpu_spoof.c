@@ -5,6 +5,7 @@
 #include <linux/seq_file.h>
 #include <linux/fs.h>
 #include <linux/string.h>
+#include <linux/dcache.h>
 
 static const char fake_text[] =
     "Processor\t: AArch64 Processor rev 1 (aarch64)\n"
@@ -83,9 +84,19 @@ static const char fake_text[] =
 
 static int ret_handler(struct kretprobe_instance *ri, struct pt_regs *regs)
 {
-    struct seq_file *m = (struct seq_file *)regs->regs[0];
+    struct file *file = (struct file *)regs->regs[0];
+    struct seq_file *m;
+    const char *name;
     size_t len;
 
+    if (!file)
+        return 0;
+
+    name = file->f_path.dentry->d_name.name;
+    if (!name || strcmp(name, "cpuinfo") != 0)
+        return 0;
+
+    m = file->private_data;
     if (!m || !m->buf || m->size == 0)
         return 0;
 
@@ -97,12 +108,12 @@ static int ret_handler(struct kretprobe_instance *ri, struct pt_regs *regs)
     m->buf[len] = 0;
     m->count = len;
 
-    pr_info("cpu_spoof: ret replaced len=%zu\n", len);
+    pr_info("cpu_spoof: seq_read ret replaced len=%zu\n", len);
     return 0;
 }
 
 static struct kretprobe krp = {
-    .kp.symbol_name = "proc_single_show",
+    .kp.symbol_name = "seq_read",
     .handler = ret_handler,
     .maxactive = 32,
 };
@@ -114,7 +125,7 @@ static int __init cpu_spoof_init(void)
         pr_err("cpu_spoof: register_kretprobe failed: %d\n", ret);
         return ret;
     }
-    pr_info("cpu_spoof: kretprobe proc_single_show registered\n");
+    pr_info("cpu_spoof: kretprobe seq_read registered\n");
     return 0;
 }
 
