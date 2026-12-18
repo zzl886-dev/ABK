@@ -3,9 +3,9 @@
 #include <linux/init.h>
 #include <linux/kprobes.h>
 #include <linux/seq_file.h>
+#include <linux/proc_fs.h>
 #include <linux/fs.h>
 #include <linux/string.h>
-#include <linux/proc_fs.h>
 
 static const char fake_text[] =
     "Processor\t: AArch64 Processor rev 1 (aarch64)\n"
@@ -88,37 +88,32 @@ static int fake_proc_show(struct seq_file *m, void *v)
     return 0;
 }
 
-static struct proc_ops fake_proc_ops;
-static const struct proc_ops *orig_proc_ops;
+static struct proc_ops fake_ops;
+static const struct proc_ops *orig_ops;
 static struct proc_dir_entry *cpuinfo_pde;
 
 static int handler_pre(struct kprobe *p, struct pt_regs *regs)
 {
     struct seq_file *m = (struct seq_file *)regs->regs[0];
     struct proc_dir_entry *pde;
-    const char *name;
 
     if (!m)
         return 0;
 
     pde = (struct proc_dir_entry *)m->private;
-    if (!pde)
+    if (!pde || !pde->name)
         return 0;
 
-    name = pde->name;
-    if (!name)
+    if (strcmp(pde->name, "cpuinfo") != 0)
         return 0;
 
-    if (strcmp(name, "cpuinfo") == 0) {
-        if (!cpuinfo_pde) {
-            cpuinfo_pde = pde;
-            orig_proc_ops = pde->proc_ops;
-            fake_proc_ops = *orig_proc_ops;
-            fake_proc_ops.proc_read = NULL;
-            fake_proc_ops.proc_show = fake_proc_show;
-            pde->proc_ops = &fake_proc_ops;
-            pr_info("cpu_spoof: patched cpuinfo proc_ops\n");
-        }
+    if (!cpuinfo_pde && pde->proc_ops) {
+        cpuinfo_pde = pde;
+        orig_ops = pde->proc_ops;
+        fake_ops = *orig_ops;
+        fake_ops.proc_show = fake_proc_show;
+        pde->proc_ops = &fake_ops;
+        pr_info("cpu_spoof: patched cpuinfo pde ops\n");
     }
 
     return 0;
@@ -142,8 +137,8 @@ static int __init cpu_spoof_init(void)
 
 static void __exit cpu_spoof_exit(void)
 {
-    if (cpuinfo_pde && orig_proc_ops)
-        cpuinfo_pde->proc_ops = orig_proc_ops;
+    if (cpuinfo_pde && orig_ops)
+        cpuinfo_pde->proc_ops = orig_ops;
     unregister_kprobe(&kp);
     pr_info("cpu_spoof: unloaded\n");
 }
