@@ -519,6 +519,8 @@ jobs:
             oneplus_workspace/*.zip
             LICENSE
             THIRD_PARTY_NOTICES.md
+            **/include/generated/**
+            **/arch/arm64/include/generated/**
             **/Module.symvers
           if-no-files-found: error
 
