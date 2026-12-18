@@ -7,7 +7,7 @@
 #include <linux/string.h>
 
 static struct seq_operations fake_cpuinfo_ops;
-static void (*orig_show)(struct seq_file *, void *);
+static int (*orig_show)(struct seq_file *, void *);
 
 static int fake_cpuinfo_show(struct seq_file *m, void *v)
 {
