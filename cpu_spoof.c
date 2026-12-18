@@ -81,16 +81,13 @@ static const char fake_text[] =
     "\n"
     "Hardware\t: HiSilicon Kirin 9020A\n";
 
-static void handler_post(struct kprobe *p, struct pt_regs *regs, unsigned long flags)
+static int ret_handler(struct kretprobe_instance *ri, struct pt_regs *regs)
 {
     struct seq_file *m = (struct seq_file *)regs->regs[0];
     size_t len;
 
-    if (!m || !m->buf || m->count == 0 || m->size == 0)
-        return;
-
-    if (strncmp(m->buf, "processor", 9) != 0)
-        return;
+    if (!m || !m->buf || m->size == 0)
+        return 0;
 
     len = strlen(fake_text);
     if (len + 1 > m->size)
@@ -100,28 +97,30 @@ static void handler_post(struct kprobe *p, struct pt_regs *regs, unsigned long f
     m->buf[len] = 0;
     m->count = len;
 
-    pr_info("cpu_spoof: replaced cpuinfo buffer len=%zu\n", len);
+    pr_info("cpu_spoof: ret replaced len=%zu\n", len);
+    return 0;
 }
 
-static struct kprobe kp = {
-    .symbol_name = "seq_read",
-    .post_handler = handler_post,
+static struct kretprobe krp = {
+    .kp.symbol_name = "proc_single_show",
+    .handler = ret_handler,
+    .maxactive = 32,
 };
 
 static int __init cpu_spoof_init(void)
 {
-    int ret = register_kprobe(&kp);
+    int ret = register_kretprobe(&krp);
     if (ret < 0) {
-        pr_err("cpu_spoof: register_kprobe failed: %d\n", ret);
+        pr_err("cpu_spoof: register_kretprobe failed: %d\n", ret);
         return ret;
     }
-    pr_info("cpu_spoof: kprobe seq_read registered\n");
+    pr_info("cpu_spoof: kretprobe proc_single_show registered\n");
     return 0;
 }
 
 static void __exit cpu_spoof_exit(void)
 {
-    unregister_kprobe(&kp);
+    unregister_kretprobe(&krp);
     pr_info("cpu_spoof: unloaded\n");
 }
 
