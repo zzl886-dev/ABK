@@ -91,7 +91,7 @@ static int fake_cpuinfo_show(struct seq_file *m, void *v)
 
 static void handler_post(struct kprobe *p, struct pt_regs *regs, unsigned long flags)
 {
-    struct file *file = (struct file *)regs->regs[1];
+    struct file *file = (struct file *)regs->regs[0];
     struct seq_file *m;
 
     pr_info("cpu_spoof: post file=%px\n", file);
@@ -111,7 +111,7 @@ static void handler_post(struct kprobe *p, struct pt_regs *regs, unsigned long f
 }
 
 static struct kprobe kp = {
-    .symbol_name = "cpuinfo_open",
+    .symbol_name = "seq_read",
 };
 
 static int __init cpu_spoof_init(void)
