@@ -5,6 +5,7 @@
 #include <linux/seq_file.h>
 #include <linux/fs.h>
 #include <linux/string.h>
+#include <linux/dcache.h>
 
 static struct seq_operations fake_cpuinfo_ops;
 static int (*orig_show)(struct seq_file *, void *);
@@ -93,15 +94,16 @@ static void handler_post(struct kprobe *p, struct pt_regs *regs, unsigned long f
 {
     struct file *file = (struct file *)regs->regs[0];
     struct seq_file *m;
-
-    pr_info("cpu_spoof: post file=%px\n", file);
+    const char *name;
 
     if (!file)
         return;
 
-    m = file->private_data;
-    pr_info("cpu_spoof: post m=%px op=%px\n", m, m ? m->op : NULL);
+    name = file->f_path.dentry->d_name.name;
+    if (!name || strcmp(name, "cpuinfo") != 0)
+        return;
 
+    m = file->private_data;
     if (m && m->op) {
         orig_show = m->op->show;
         fake_cpuinfo_ops = *m->op;
