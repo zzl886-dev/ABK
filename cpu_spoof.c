@@ -91,7 +91,7 @@ static int fake_cpuinfo_show(struct seq_file *m, void *v)
 static int handler_pre(struct kprobe *p, struct pt_regs *regs)
 {
     struct seq_file *m = (struct seq_file *)regs->regs[0];
-    struct file *file;
+    const struct file *file;
     const char *name;
 
     if (!m || !m->file)
