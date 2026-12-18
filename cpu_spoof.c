@@ -89,13 +89,13 @@ static int fake_cpuinfo_show(struct seq_file *m, void *v)
     return 0;
 }
 
-static int handler_post(struct kprobe *p, struct pt_regs *regs, unsigned long flags)
+static void handler_post(struct kprobe *p, struct pt_regs *regs, unsigned long flags)
 {
     struct file *file = (struct file *)regs->regs[1];
     struct seq_file *m;
 
     if (!file)
-        return 0;
+        return;
 
     m = file->private_data;
     if (m && m->op) {
@@ -104,7 +104,6 @@ static int handler_post(struct kprobe *p, struct pt_regs *regs, unsigned long fl
         fake_cpuinfo_ops.show = fake_cpuinfo_show;
         m->op = &fake_cpuinfo_ops;
     }
-    return 0;
 }
 
 static struct kprobe kp = {
