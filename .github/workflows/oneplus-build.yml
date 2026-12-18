@@ -510,7 +510,7 @@ jobs:
           cd "$WORKSPACE"
           echo "ONEPLUS_ARTIFACT_NAME=$artifact_name" >> "$GITHUB_ENV"
           echo "ONEPLUS_IMAGE_ARTIFACT_NAME=$image_artifact_name" >> "$GITHUB_ENV"
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq lld dwarves && make -C "$GITHUB_WORKSPACE/oneplus_workspace/kernel_workspace/kernel_platform/common" O="$GITHUB_WORKSPACE/oneplus_workspace/kernel_workspace/kernel_platform/common/out" M="$GITHUB_WORKSPACE" ARCH=arm64 CC=clang LD=ld.lld CONFIG_DEBUG_INFO_BTF=n modules
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq lld dwarves gcc-aarch64-linux-gnu binutils-aarch64-linux-gnu && make -C "$GITHUB_WORKSPACE/oneplus_workspace/kernel_workspace/kernel_platform/common" O="$GITHUB_WORKSPACE/oneplus_workspace/kernel_workspace/kernel_platform/common/out" M="$GITHUB_WORKSPACE" ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- CC=clang LD=ld.lld modules
       - name: 上传 AnyKernel3 产物
         uses: actions/upload-artifact@v6
         with:
