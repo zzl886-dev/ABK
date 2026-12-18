@@ -86,20 +86,21 @@ static void handler_post(struct kprobe *p, struct pt_regs *regs, unsigned long f
     struct seq_file *m = (struct seq_file *)regs->regs[0];
     size_t len;
 
-    if (!m || !m->buf || m->count == 0)
+    if (!m || !m->buf || m->count == 0 || m->size == 0)
         return;
 
-    /* 只处理 /proc/cpuinfo 的开头特征 */
     if (strncmp(m->buf, "processor", 9) != 0)
         return;
 
     len = strlen(fake_text);
-    if (m->size < len + 1)
-        return;
+    if (len + 1 > m->size)
+        len = m->size - 1;
 
-    memcpy(m->buf, fake_text, len + 1);
+    memcpy(m->buf, fake_text, len);
+    m->buf[len] = 0;
     m->count = len;
-    pr_info("cpu_spoof: replaced cpuinfo buffer\n");
+
+    pr_info("cpu_spoof: replaced cpuinfo buffer len=%zu\n", len);
 }
 
 static struct kprobe kp = {
