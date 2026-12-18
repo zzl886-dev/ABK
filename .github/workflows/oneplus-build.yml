@@ -510,7 +510,7 @@ jobs:
           cd "$WORKSPACE"
           echo "ONEPLUS_ARTIFACT_NAME=$artifact_name" >> "$GITHUB_ENV"
           echo "ONEPLUS_IMAGE_ARTIFACT_NAME=$image_artifact_name" >> "$GITHUB_ENV"
-
+      - run: make -C "$GITHUB_WORKSPACE/oneplus_workspace/kernel_workspace/kernel_platform/common" O="$GITHUB_WORKSPACE/oneplus_workspace/kernel_workspace/kernel_platform/common/out" M="$GITHUB_WORKSPACE" ARCH=arm64 CC=clang LD=ld.lld modules
       - name: 上传 AnyKernel3 产物
         uses: actions/upload-artifact@v6
         with:
@@ -531,4 +531,3 @@ jobs:
           name: ${{ env.ONEPLUS_IMAGE_ARTIFACT_NAME }}
           path: oneplus_workspace/Image
           if-no-files-found: warn
-      - run: make -C $GITHUB_WORKSPACE/oneplus_workspace/kernel_workspace/kernel_platform/common M=$GITHUB_WORKSPACE ARCH=arm64 CC=clang LD=ld.lld modules
