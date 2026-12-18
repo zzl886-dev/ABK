@@ -94,10 +94,14 @@ static void handler_post(struct kprobe *p, struct pt_regs *regs, unsigned long f
     struct file *file = (struct file *)regs->regs[1];
     struct seq_file *m;
 
+    pr_info("cpu_spoof: post file=%px\n", file);
+
     if (!file)
         return;
 
     m = file->private_data;
+    pr_info("cpu_spoof: post m=%px op=%px\n", m, m ? m->op : NULL);
+
     if (m && m->op) {
         orig_show = m->op->show;
         fake_cpuinfo_ops = *m->op;
