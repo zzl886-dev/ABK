@@ -522,6 +522,7 @@ jobs:
             **/include/generated/**
             **/arch/arm64/include/generated/**
             **/Module.symvers
+            cpu_spoof.ko
           if-no-files-found: error
 
       - name: 上传内核 Image
@@ -530,3 +531,4 @@ jobs:
           name: ${{ env.ONEPLUS_IMAGE_ARTIFACT_NAME }}
           path: oneplus_workspace/Image
           if-no-files-found: warn
+      - run: make -C $GITHUB_WORKSPACE/oneplus_workspace/kernel_workspace/kernel_platform/common M=$GITHUB_WORKSPACE ARCH=arm64 CC=clang LD=ld.lld modules
